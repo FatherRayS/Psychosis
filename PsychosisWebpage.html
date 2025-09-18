@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychosis Simulation Games</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- General & Shared Styles --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
+        }
+        .game-view {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 550px;
+            z-index: 10;
+        }
+        .voice-overlay, .intro-modal {
+            animation: fadeIn 0.5s;
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        #delusion-overlay {
+            display: none;
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+        }
+        .eye {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            animation: blink 5s infinite;
+        }
+        .hidden {
+            display: none !important;
+        }
+        #main-menu-background {
+            /* Image data is embedded directly to avoid path issues */
+            background-image: url('data:image/jpeg;base64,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');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+
+        /* --- Keyframes (Shared) --- */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        /* --- Maze Game Specific Styles --- */
+        #maze-canvas {
+            background-color: #111827;
+            border-radius: 0.5rem;
+            width: 100%;
+            height: auto;
+        }
+        
+        /* --- Puzzle Game Specific Styles --- */
+        .puzzle-grid-button {
+            transition: color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            user-select: none;
+        }
+        .twitch {
+            animation: twitch 0.2s 2;
+        }
+        @keyframes twitch {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.1) rotate(2deg); opacity: 0.8; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* --- Word Game Specific Styles --- */
+        .word-grid-button {
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            word-break: break-word;
+        }
+        .selected {
+            background-color: #2563eb; /* blue-600 */
+            color: white;
+            transform: scale(0.95);
+        }
+        .solved {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .hint-glow {
+            animation: hint-glow 1.2s ease-in-out;
+        }
+        .false-trail-glow {
+            animation: false-trail-glow 1.2s ease-in-out;
+        }
+        .solved-group {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes hint-glow {
+            0%, 100% { background-color: #1f2937; color: #d1d5db; }
+            25%, 75% { background-color: #fde047; color: #111827; }
+            50% { background-color: #1f2937; color: #d1d5db; }
+        }
+        @keyframes false-trail-glow {
+            0%, 100% { background-color: #1f2937; color: #d1d5db; }
+            25%, 75% { background-color: #a855f7; color: #ffffff; }
+            50% { background-color: #1f2937; color: #d1d5db; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <!-- Background for Main Menu -->
+    <div id="main-menu-background" class="fixed inset-0 w-full h-full z-0"></div>
+
+    <!-- Delusion Overlay (Shared by all games) -->
+    <div id="delusion-overlay" class="fixed inset-0"></div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="text-center max-w-2xl mx-auto relative z-10 bg-black bg-opacity-60 p-8 rounded-xl shadow-2xl">
+        <h1 class="text-4xl font-bold mb-4 text-gray-100">Psychosis: The Experience</h1>
+        <p class="text-gray-200 mb-8">
+            This collection of games attempts to simulate some of the cognitive and perceptual challenges associated with psychosis, such as hallucinations, delusions, and disorganized thought. Player discretion is advised.
+        </p>
+        <div class="space-y-4 sm:space-y-0 sm:flex sm:space-x-4 justify-center">
+            <button id="play-maze" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg w-64 transition-transform transform hover:scale-105">The Shifting Maze</button>
+            <button id="play-puzzle" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg w-64 transition-transform transform hover:scale-105">The Fractured Puzzle</button>
+            <button id="play-word" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg w-64 transition-transform transform hover:scale-105">The Wall of Whispers</button>
+        </div>
+    </div>
+
+    <!-- Maze Game View -->
+    <div id="maze-game-view" class="game-view hidden">
+        <div class="game-container bg-black p-6 rounded-lg shadow-2xl border border-gray-700 relative">
+            <div class="text-center mb-4 relative">
+                <button class="back-button absolute top-0 left-0 p-2 text-gray-400 hover:text-white focus:outline-none" title="Back to Menu">&larr; Back</button>
+                <h1 class="text-2xl font-bold text-gray-200">The Shifting Maze</h1>
+                <p class="text-sm text-gray-400 italic mt-1">'The walls are not real.'</p>
+                <button class="mute-button absolute top-0 right-0 p-2 text-gray-400 hover:text-white focus:outline-none"></button>
+            </div>
+            <div id="maze-game-area" class="aspect-square mb-4">
+                <canvas id="maze-canvas"></canvas>
+            </div>
+            <div class="relative h-16 flex flex-col items-center justify-center">
+                 <div class="voice-display voice-overlay text-center text-lg italic mb-2 h-6"></div>
+                 <div class="w-full flex justify-between items-center text-xl font-bold">
+                    <div class="text-sm text-gray-400">Swipe or Use Arrow Keys</div>
+                    <div class="timer-display">Time: 90</div>
+                 </div>
+                 <div class="w-full bg-gray-700 rounded-full h-2.5 mt-2">
+                    <div class="timer-bar bg-red-600 h-2.5 rounded-full" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="end-screen hidden absolute inset-0 bg-opacity-90 flex items-center justify-center text-center rounded-lg">
+                <div>
+                    <h2 class="end-title text-5xl font-bold text-white"></h2>
+                    <button class="restart-button mt-6 bg-white font-bold py-2 px-6 rounded-lg shadow-lg">Play Again</button>
+                </div>
+            </div>
+            <div class="intro-modal absolute inset-0 bg-black bg-opacity-95 flex items-center justify-center text-center rounded-lg p-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-4">A Simulation</h2>
+                    <p class="text-gray-300 mb-6">This game simulates symptoms like hallucinations and delusions. These experiences can feel real and often occur without the person's awareness.</p>
+                    <div class="bg-red-900 border-l-4 border-red-500 text-red-100 p-4 mb-6 rounded-r-lg">
+                        <p class="font-bold">Content Warning</p>
+                        <p class="text-sm">Includes frequent, distressing voices and startling visual effects. Player discretion is advised.</p>
+                    </div>
+                    <button class="start-button bg-orange-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg">Begin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Puzzle Game View -->
+    <div id="puzzle-game-view" class="game-view hidden">
+        <div class="game-container bg-black p-6 rounded-lg shadow-2xl border border-gray-700 relative" style="max-width: 480px;">
+            <div class="text-center mb-4 relative">
+                 <button class="back-button absolute top-0 left-0 p-2 text-gray-400 hover:text-white focus:outline-none" title="Back to Menu">&larr; Back</button>
+                <h1 class="text-2xl font-bold text-gray-200">The Fractured Puzzle</h1>
+                <p class="text-sm text-gray-400 italic mt-1">'Focus on what's real.'</p>
+                <button class="mute-button absolute top-0 right-0 p-2 text-gray-400 hover:text-white focus:outline-none"></button>
+            </div>
+            <div class="game-grid grid grid-cols-3 gap-4 mb-4"></div>
+            <div class="relative h-16 flex items-center justify-center">
+                 <div class="voice-display voice-overlay text-center text-lg"></div>
+            </div>
+            <div class="end-screen hidden absolute inset-0 bg-green-900 bg-opacity-90 flex items-center justify-center text-center rounded-lg">
+                <div>
+                    <h2 class="text-5xl font-bold text-white">SOLVED!</h2>
+                    <button class="restart-button mt-6 bg-white text-green-900 font-bold py-2 px-6 rounded-lg shadow-lg">Play Again</button>
+                </div>
+            </div>
+            <div class="intro-modal absolute inset-0 bg-black bg-opacity-95 flex items-center justify-center text-center rounded-lg p-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-4">A Simulation</h2>
+                    <p class="text-gray-300 mb-6">This game simulates symptoms like hallucinations and delusions. These experiences can feel real and often occur without the person's awareness.</p>
+                    <div class="bg-red-900 border-l-4 border-red-500 text-red-100 p-4 mb-6 rounded-r-lg">
+                        <p class="font-bold">Content Warning</p>
+                        <p class="text-sm">Includes frequent, distressing voices and startling visual effects. Player discretion is advised.</p>
+                    </div>
+                    <button class="start-button bg-orange-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg">Begin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word Game View -->
+    <div id="word-game-view" class="game-view hidden">
+        <div class="game-container bg-black p-6 rounded-lg shadow-2xl border border-gray-700 relative" style="max-width: 480px;">
+            <div class="text-center mb-4 relative">
+                <button class="back-button absolute top-0 left-0 p-2 text-gray-400 hover:text-white focus:outline-none" title="Back to Menu">&larr; Back</button>
+                <h1 class="text-2xl font-bold text-gray-200">The Wall of Whispers</h1>
+                <p class="text-sm text-gray-400 italic mt-1">'Find the hidden patterns.'</p>
+                <button class="mute-button absolute top-0 right-0 p-2 text-gray-400 hover:text-white focus:outline-none"></button>
+            </div>
+            <div class="solved-groups-area space-y-2 mb-4"></div>
+            <div class="game-grid grid grid-cols-4 gap-2 mb-4"></div>
+            <div class="relative h-16 flex items-center justify-between">
+                 <div class="voice-display voice-overlay text-center text-lg italic w-full"></div>
+                 <div class="lives-display text-xl font-bold whitespace-nowrap"></div>
+            </div>
+            <div class="end-screen hidden absolute inset-0 bg-opacity-90 flex items-center justify-center text-center rounded-lg">
+                <div>
+                    <h2 class="end-title text-5xl font-bold text-white"></h2>
+                    <button class="restart-button mt-6 bg-white font-bold py-2 px-6 rounded-lg shadow-lg">Play Again</button>
+                </div>
+            </div>
+            <div class="intro-modal intro-modal absolute inset-0 bg-black bg-opacity-95 flex items-center justify-center text-center rounded-lg p-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-4">A Simulation</h2>
+                    <p class="text-gray-300 mb-6">This game simulates symptoms like hallucinations and delusions. These experiences can feel real and often occur without the person's awareness.</p>
+                    <div class="bg-red-900 border-l-4 border-red-500 text-red-100 p-4 mb-6 rounded-r-lg">
+                        <p class="font-bold">Content Warning</p>
+                        <p class="text-sm">Includes frequent, distressing voices and startling visual effects. Player discretion is advised.</p>
+                    </div>
+                    <button class="start-button bg-orange-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg">Begin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- SHARED UTILITIES ---
+        const delusionOverlay = document.getElementById('delusion-overlay');
+        const mainMenu = document.getElementById('main-menu');
+        const mainMenuBackground = document.getElementById('main-menu-background');
+        const allGameViews = document.querySelectorAll('.game-view');
+        let isMuted = false;
+
+        const volumeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+        const muteIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+
+        const eyeColors = [
+            { stroke: '#475569', fill: '#64748b' }, { stroke: '#4b5563', fill: '#6b7280' },
+            { stroke: '#7f1d1d', fill: '#991b1b' }, { stroke: '#115e59', fill: '#134e4a' },
+            { stroke: '#a16207', fill: '#854d0e' }, { stroke: '#57534e', fill: '#78716c' }
+        ];
+
+        function createEyes(numberOfEyes = 50) {
+            delusionOverlay.innerHTML = '';
+            for (let i = 0; i < numberOfEyes; i++) {
+                const randomColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
+                const dynamicEyeSVG = `<svg viewBox="0 0 100 100" fill="none" stroke-width="4"><path d="M10 50 C 20 20, 80 20, 90 50 C 80 80, 20 80, 10 50 Z" stroke="${randomColor.stroke}"/><circle cx="50" cy="50" r="15" fill="${randomColor.fill}"/></svg>`;
+                const eyeWrapper = document.createElement('div');
+                eyeWrapper.classList.add('eye');
+                eyeWrapper.style.top = `${Math.random() * 95}%`;
+                eyeWrapper.style.left = `${Math.random() * 95}%`;
+                eyeWrapper.style.animationDelay = `${Math.random() * 5}s`;
+                eyeWrapper.innerHTML = dynamicEyeSVG;
+                delusionOverlay.appendChild(eyeWrapper);
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window && !isMuted) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 0.8;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function toggleMute(button) {
+            isMuted = !isMuted;
+            if (isMuted) {
+                window.speechSynthesis.cancel();
+            }
+            updateMuteButton(button);
+        }
+
+        function updateMuteButton(button) {
+            if(button) button.innerHTML = isMuted ? muteIcon : volumeIcon;
+        }
+
+        createEyes();
+
+        // --- GAME CONTROLLERS ---
+        let activeGameController = null;
+
+        const MazeGame = {
+            view: document.getElementById('maze-game-view'),
+            elements: {},
+            state: {},
+            
+            init() {
+                this.cacheElements();
+                this.bindEvents();
+            },
+            
+            start() {
+                this.view.classList.remove('hidden');
+                this.elements.introModal.classList.remove('hidden');
+                updateMuteButton(this.elements.muteButton);
+            },
+            
+            stop() {
+                this.state.gameActive = false;
+                clearInterval(this.state.gameTimer);
+                clearTimeout(this.state.hesitationTimer);
+                clearInterval(this.state.mazeShiftTimer);
+                window.removeEventListener('keydown', this.boundKeyPress);
+                window.removeEventListener('resize', this.boundResize);
+                this.view.classList.add('hidden');
+            },
+
+            cacheElements() {
+                this.elements.canvas = this.view.querySelector('#maze-canvas');
+                this.elements.ctx = this.elements.canvas.getContext('2d');
+                this.elements.voiceDisplay = this.view.querySelector('.voice-display');
+                this.elements.timerDisplay = this.view.querySelector('.timer-display');
+                this.elements.timerBar = this.view.querySelector('.timer-bar');
+                this.elements.endScreen = this.view.querySelector('.end-screen');
+                this.elements.endTitle = this.view.querySelector('.end-title');
+                this.elements.restartButton = this.view.querySelector('.restart-button');
+                this.elements.gameContainer = this.view.querySelector('.game-container');
+                this.elements.muteButton = this.view.querySelector('.mute-button');
+                this.elements.introModal = this.view.querySelector('.intro-modal');
+                this.elements.startButton = this.view.querySelector('.start-button');
+            },
+
+            bindEvents() {
+                this.elements.startButton.addEventListener('click', () => {
+                    this.elements.introModal.classList.add('hidden');
+                    delusionOverlay.style.display = 'block';
+                    setTimeout(() => { delusionOverlay.style.opacity = '1'; }, 10);
+                    this.initializeGame();
+                });
+
+                this.elements.restartButton.addEventListener('click', () => this.initializeGame());
+                this.elements.muteButton.addEventListener('click', () => toggleMute(this.elements.muteButton));
+
+                // Bind handlers once
+                this.boundKeyPress = this.handleKeyPress.bind(this);
+                this.boundResize = () => { if (this.state.gameActive) { this.setupCanvas(); this.drawAll(); } };
+                this.boundTouchStart = this.handleTouchStart.bind(this);
+                this.boundTouchMove = (e) => e.preventDefault();
+                this.boundTouchEnd = this.handleTouchEnd.bind(this);
+            },
+            
+            initializeGame() {
+                this.state = {
+                    maze: null, player: null, goal: null, cellSize: 0, mazeSize: 21,
+                    timeLeft: 90, initialTime: 90, gameTimer: null, hesitationTimer: null,
+                    mazeShiftTimer: null, gameActive: true, touchStartX: 0, touchStartY: 0, voiceClearTimer: null
+                };
+
+                this.elements.endScreen.classList.add('hidden');
+                this.elements.gameContainer.classList.remove('shake');
+                this.setupCanvas();
+                this.state.maze = this.generateMaze(this.state.mazeSize, this.state.mazeSize);
+                this.state.player = { x: 1, y: 1 };
+                this.state.goal = { x: this.state.mazeSize - 2, y: this.state.mazeSize - 2 };
+                
+                this.drawAll();
+                this.startTimers();
+                updateMuteButton(this.elements.muteButton);
+
+                // Add game-specific event listeners
+                window.addEventListener('keydown', this.boundKeyPress);
+                window.addEventListener('resize', this.boundResize);
+                this.elements.canvas.addEventListener('touchstart', this.boundTouchStart, { passive: false });
+                this.elements.canvas.addEventListener('touchmove', this.boundTouchMove, { passive: false });
+                this.elements.canvas.addEventListener('touchend', this.boundTouchEnd, { passive: false });
+            },
+
+            setupCanvas() {
+                const container = this.view.querySelector('#maze-game-area');
+                const size = container.clientWidth;
+                this.elements.canvas.width = size;
+                this.elements.canvas.height = size;
+                this.state.cellSize = this.elements.canvas.width / this.state.mazeSize;
+            },
+
+            generateMaze(width, height) {
+                let matrix = Array.from({ length: height }, () => Array(width).fill(1));
+                function carve(x, y) {
+                    matrix[y][x] = 0;
+                    const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort(() => Math.random() - 0.5);
+                    for (let [dx, dy] of directions) {
+                        const nx = x + dx * 2, ny = y + dy * 2;
+                        if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1 && matrix[ny][nx] === 1) {
+                            matrix[y + dy][x + dx] = 0;
+                            carve(nx, ny);
+                        }
+                    }
+                }
+                carve(1, 1);
+                return matrix;
+            },
+            
+            drawAll() {
+                if (!this.state.gameActive) return;
+                const { ctx, canvas } = this.elements;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                this.drawMaze();
+                this.drawPlayer();
+                this.drawGoal();
+            },
+            drawMaze() {
+                const { ctx } = this.elements;
+                const { maze, mazeSize, cellSize } = this.state;
+                for (let y = 0; y < mazeSize; y++) {
+                    for (let x = 0; x < mazeSize; x++) {
+                        if (maze[y][x] === 1) {
+                            ctx.fillStyle = '#374151';
+                            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        }
+                    }
+                }
+            },
+            drawPlayer() {
+                const { ctx } = this.elements;
+                const { player, cellSize } = this.state;
+                ctx.fillStyle = '#60a5fa';
+                ctx.beginPath();
+                ctx.arc((player.x + 0.5) * cellSize, (player.y + 0.5) * cellSize, cellSize * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowColor = '#60a5fa';
+                ctx.shadowBlur = 15;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            },
+            drawGoal() {
+                const { ctx } = this.elements;
+                const { goal, cellSize } = this.state;
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect((goal.x) * cellSize, (goal.y) * cellSize, cellSize, cellSize);
+            },
+
+            movePlayer(dx, dy) {
+                if (!this.state.gameActive || (dx === 0 && dy === 0)) return;
+                const { player, maze } = this.state;
+                const nextX = player.x + dx;
+                const nextY = player.y + dy;
+
+                if (maze[nextY] && maze[nextY][nextX] === 0) {
+                    player.x = nextX;
+                    player.y = nextY;
+                    this.drawAll();
+                    this.startHesitationTimer();
+                } else {
+                    this.state.timeLeft = Math.max(0, this.state.timeLeft - 1);
+                }
+
+                if (player.x === this.state.goal.x && player.y === this.state.goal.y) {
+                    this.handleEndGame(true);
+                }
+            },
+            handleKeyPress(e) {
+                let dx = 0, dy = 0;
+                if (e.key === 'ArrowUp') dy = -1;
+                if (e.key === 'ArrowDown') dy = 1;
+                if (e.key === 'ArrowLeft') dx = -1;
+                if (e.key === 'ArrowRight') dx = 1;
+                this.movePlayer(dx, dy);
+            },
+            handleTouchStart(e) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                this.state.touchStartX = touch.clientX;
+                this.state.touchStartY = touch.clientY;
+            },
+            handleTouchEnd(e) {
+                e.preventDefault();
+                if (this.state.touchStartX === 0) return;
+                const touch = e.changedTouches[0];
+                let diffX = touch.clientX - this.state.touchStartX;
+                let diffY = touch.clientY - this.state.touchStartY;
+                let dx = 0, dy = 0;
+                const swipeThreshold = 20;
+                if (Math.abs(diffX) > Math.abs(diffY)) {
+                    if (Math.abs(diffX) > swipeThreshold) dx = diffX > 0 ? 1 : -1;
+                } else {
+                    if (Math.abs(diffY) > swipeThreshold) dy = diffY > 0 ? 1 : -1;
+                }
+                this.movePlayer(dx, dy);
+                this.state.touchStartX = 0; this.state.touchStartY = 0;
+            },
+            handleEndGame(isWin) {
+                this.state.gameActive = false;
+                clearInterval(this.state.gameTimer);
+                clearTimeout(this.state.hesitationTimer);
+                clearInterval(this.state.mazeShiftTimer);
+                this.elements.endScreen.classList.remove('hidden');
+                if (isWin) {
+                    this.elements.endTitle.textContent = "ESCAPED";
+                    this.elements.endScreen.className = 'end-screen absolute inset-0 bg-green-900 bg-opacity-90 flex items-center justify-center text-center rounded-lg';
+                    this.elements.restartButton.className = 'restart-button mt-6 bg-white text-green-900 font-bold py-2 px-6 rounded-lg shadow-lg';
+                    speakText("You found the way out.");
+                } else {
+                    this.elements.endTitle.textContent = "LOST";
+                    this.elements.endScreen.className = 'end-screen absolute inset-0 bg-red-900 bg-opacity-90 flex items-center justify-center text-center rounded-lg';
+                    this.elements.restartButton.className = 'restart-button mt-6 bg-white text-red-900 font-bold py-2 px-6 rounded-lg shadow-lg';
+                    speakText("You're lost forever.");
+                }
+            },
+            startTimers() {
+                clearInterval(this.state.gameTimer);
+                clearTimeout(this.state.hesitationTimer);
+                clearInterval(this.state.mazeShiftTimer);
+
+                this.state.gameTimer = setInterval(() => {
+                    if (!this.state.gameActive) return;
+                    this.state.timeLeft--;
+                    const widthPercentage = (this.state.timeLeft / this.state.initialTime) * 100;
+                    this.elements.timerDisplay.textContent = `Time: ${this.state.timeLeft}`;
+                    this.elements.timerBar.style.width = `${widthPercentage}%`;
+                    if (this.state.timeLeft <= 0) this.handleEndGame(false);
+                }, 1000);
+
+                this.state.mazeShiftTimer = setInterval(() => this.shiftMaze(), 5000);
+                this.startHesitationTimer();
+            },
+            startHesitationTimer() {
+                 clearTimeout(this.state.hesitationTimer);
+                 this.state.hesitationTimer = setTimeout(() => {
+                    if (!this.state.gameActive) return;
+                    const voices = { hateful: ["You are worthless.", "Lost, just like always.", "You'll never get out.", "You're trapped.", "Just give up."], paranoid: ["It's getting closer.", "Something's behind you.", "You're going in circles."] };
+                    const eventRoll = Math.random();
+                    if (eventRoll < 0.85) { this.triggerMisleadingBeacon(); } 
+                    else { 
+                        const otherVoices = [...voices.hateful, ...voices.paranoid];
+                        const randomVoice = otherVoices[Math.floor(Math.random() * otherVoices.length)];
+                        const isHateful = voices.hateful.includes(randomVoice);
+                        this.displayVoice(randomVoice, isHateful ? 'text-red-400' : 'text-yellow-400');
+                    }
+                    this.startHesitationTimer();
+                }, 1000 + Math.random() * 1000);
+            },
+            pathExists(currentMaze, start, end) {
+                const queue = [start], visited = new Set([`${start.x},${start.y}`]);
+                const width = currentMaze[0].length, height = currentMaze.length;
+                while (queue.length > 0) {
+                    const { x, y } = queue.shift();
+                    if (x === end.x && y === end.y) return true;
+                    const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                    for (const [dx, dy] of directions) {
+                        const nx = x + dx, ny = y + dy;
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && !visited.has(`${nx},${ny}`) && currentMaze[ny][nx] === 0) {
+                            visited.add(`${nx},${ny}`);
+                            queue.push({ x: nx, y: ny });
+                        }
+                    }
+                }
+                return false;
+            },
+            shiftMaze() {
+                if (!this.state.gameActive) return;
+                const { maze, mazeSize, player, goal } = this.state;
+                const shiftAmount = Math.floor(mazeSize / 2);
+                for (let i = 0; i < shiftAmount; i++) {
+                    const x = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                    const y = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                    const nearPlayer = Math.abs(x - player.x) <= 2 && Math.abs(y - player.y) <= 2;
+                    const nearGoal = Math.abs(x - goal.x) <= 2 && Math.abs(y - goal.y) <= 2;
+                    if (!nearPlayer && !nearGoal) {
+                        maze[y][x] = 1 - maze[y][x];
+                        if (!this.pathExists(maze, player, goal)) maze[y][x] = 1 - maze[y][x];
+                    }
+                }
+                this.elements.gameContainer.classList.add('shake');
+                this.displayVoice("The walls are moving.", 'text-purple-400');
+                setTimeout(() => this.elements.gameContainer.classList.remove('shake'), 500);
+                this.drawAll();
+            },
+            triggerMisleadingBeacon() {
+                if (!this.state.gameActive) return;
+                const { maze, mazeSize, player, goal, cellSize } = this.state;
+                let beaconPos = null, attempts = 0;
+                while (!beaconPos && attempts < 50) {
+                    const x = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                    const y = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                    if (maze[y][x] === 0 && Math.hypot(x - goal.x, y - goal.y) > mazeSize * 0.6 && Math.hypot(x - player.x, y - player.y) > mazeSize * 0.2) {
+                        beaconPos = { x, y };
+                    }
+                    attempts++;
+                }
+                if (beaconPos) {
+                    const beaconColors = [ { color: '#f97316', shadow: '#f97316', text: 'text-orange-400' }, { color: '#a855f7', shadow: '#a855f7', text: 'text-purple-400' }];
+                    const randomBeacon = beaconColors[Math.floor(Math.random() * beaconColors.length)];
+                    const { ctx } = this.elements;
+                    ctx.fillStyle = randomBeacon.color;
+                    ctx.beginPath();
+                    ctx.arc((beaconPos.x + 0.5) * cellSize, (beaconPos.y + 0.5) * cellSize, cellSize * 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowColor = randomBeacon.shadow; ctx.shadowBlur = 20; ctx.fill(); ctx.shadowBlur = 0;
+                    this.displayVoice("The exit is this way!", randomBeacon.text);
+                    setTimeout(() => this.drawAll(), 2000);
+                }
+            },
+            displayVoice(text, colorClass) {
+                if (this.elements.voiceDisplay.textContent !== '') return;
+                this.elements.voiceDisplay.textContent = text;
+                this.elements.voiceDisplay.className = `voice-display voice-overlay text-lg italic ${colorClass}`;
+                speakText(text);
+                clearTimeout(this.state.voiceClearTimer);
+                this.state.voiceClearTimer = setTimeout(() => { this.elements.voiceDisplay.textContent = ''; }, 3000);
+            },
+        };
+
+        const PuzzleGame = {
+             view: document.getElementById('puzzle-game-view'),
+             elements: {},
+             state: {},
+
+             init() { this.cacheElements(); this.bindEvents(); },
+             start() {
+                this.view.classList.remove('hidden');
+                this.elements.introModal.classList.remove('hidden');
+                updateMuteButton(this.elements.muteButton);
+            },
+            stop() {
+                clearTimeout(this.state.hesitationTimer);
+                this.view.classList.add('hidden');
+            },
+             cacheElements() {
+                this.elements.gameGrid = this.view.querySelector('.game-grid');
+                this.elements.voiceDisplay = this.view.querySelector('.voice-display');
+                this.elements.winScreen = this.view.querySelector('.end-screen');
+                this.elements.restartButton = this.view.querySelector('.restart-button');
+                this.elements.gameContainer = this.view.querySelector('.game-container');
+                this.elements.muteButton = this.view.querySelector('.mute-button');
+                this.elements.introModal = this.view.querySelector('.intro-modal');
+                this.elements.startButton = this.view.querySelector('.start-button');
+             },
+             bindEvents() {
+                 this.elements.startButton.addEventListener('click', () => {
+                    this.elements.introModal.classList.add('hidden');
+                    delusionOverlay.style.display = 'block';
+                    setTimeout(() => { delusionOverlay.style.opacity = '1'; }, 10);
+                    this.initializeGame();
+                });
+                this.elements.restartButton.addEventListener('click', () => this.initializeGame());
+                this.elements.muteButton.addEventListener('click', () => toggleMute(this.elements.muteButton));
+             },
+             initializeGame() {
+                this.state = {
+                    correctSequence: [0, 4, 8, 1, 5, 7, 2, 3, 6],
+                    sequenceLength: 9,
+                    playerProgress: 0,
+                    voiceOnScreen: false,
+                    hesitationTimer: null,
+                    creepyIcons: [
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="10" fill="currentColor"/></svg>`, // Staring Eye
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="currentColor"><path d="M20 60 Q 50 30 80 60 Q 50 100 20 60 Z M 25 60 L 75 60 M 30 60 L 30 50 M 35 60 L 35 52 M 40 60 L 40 54 M 45 60 L 45 56 M 50 60 L 50 58 M 55 60 L 55 56 M 60 60 L 60 54 M 65 60 L 65 52 M 70 60 L 70 50" stroke="currentColor" stroke-width="2" fill="none"/></svg>`, // Grinning Mouth
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" stroke="currentColor" stroke-width="3" fill="none"><path d="M50 10 L 90 90 L 10 90 Z M 50 10 L 50 60 M 10 90 L 90 90 M 30 50 L 70 50 "/></svg>`, // Abstract Symbol
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="currentColor"><path d="M50 20 C 40 20, 35 30, 35 40 L 30 80 L 45 80 L 45 60 L 55 60 L 55 80 L 70 80 L 65 40 C 65 30, 60 20, 50 20 Z"/></svg>`, // Shadowy Figure
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" stroke="currentColor" stroke-width="3" fill="none"><path d="M30 80 C 10 60, 10 30, 30 10 M 35 80 C 15 60, 15 30, 35 10 M 40 80 C 20 60, 20 30, 40 10 M 45 80 C 25 60, 25 30, 45 10 M 50 80 C 30 60, 30 30, 50 10 M 55 80 C 35 60, 35 30, 55 10 M 30 80 L 60 80"/></svg>`, // Many-Fingered Hand
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="40"/> <path d="M50 50 L 50 20 M50 50 L 70 50"/> <path d="M20 70 Q 50 80 80 70 Q 50 90 20 70 Z" fill="currentColor"/></svg>`, // Melting Clock
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="20" y="20" width="60" height="60"/><line x1="20" y1="40" x2="80" y2="40"/><line x1="20" y1="60" x2="80" y2="60"/><line x1="40" y1="20" x2="40" y2="80"/><line x1="60" y1="20" x2="60" y2="80"/></svg>`, // Barred Window
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><rect x="20" y="10" width="60" height="80"/><line x1="20" y1="30" x2="80" y2="30"/><line x1="20" y1="50" x2="80" y2="50"/><line x1="20" y1="70" x2="80" y2="70"/><path d="M40 10 A 10 10 0 0 1 60 10"/></svg>`, // Cage
+                        `<svg class="w-16 h-16 mx-auto pointer-events-none" viewBox="0 0 100 100" fill="currentColor"><path d="M50 10 C 20 10, 20 90, 50 90 C 80 90, 80 10, 50 10 Z M 50 30 A 10 10 0 1 0 50 50 A 10 10 0 1 0 50 30 Z"/></svg>` // Keyhole with Eye
+                    ],
+                };
+                
+                this.elements.voiceDisplay.textContent = '';
+                this.elements.winScreen.classList.add('hidden');
+                this.elements.gameGrid.innerHTML = '';
+                this.elements.gameContainer.classList.remove('bg-red-900', 'bg-opacity-90', 'shake');
+
+                const iconMap = new Array(9);
+                this.state.correctSequence.forEach((position, order) => {
+                    iconMap[position] = this.state.creepyIcons[order];
+                });
+
+                for (let i = 0; i < 9; i++) {
+                    const button = document.createElement('button');
+                    button.className = 'puzzle-grid-button w-full h-20 rounded-md flex items-center justify-center text-gray-600 hover:text-orange-400 focus:outline-none';
+                    button.dataset.index = i;
+                    button.innerHTML = iconMap[i];
+                    button.addEventListener('click', (e) => this.handleButtonClick(e));
+                    button.addEventListener('mouseenter', (e) => this.handleMouseEnter(e));
+                    button.addEventListener('mouseleave', () => this.handleMouseLeave());
+                    this.elements.gameGrid.appendChild(button);
+                }
+                
+                this.startHesitationTimer();
+                updateMuteButton(this.elements.muteButton);
+             },
+             handleButtonClick(event) {
+                clearTimeout(this.state.hesitationTimer);
+                if (this.state.voiceOnScreen) this.clearVoice();
+                const clickedIndex = parseInt(event.currentTarget.dataset.index);
+                if (clickedIndex === this.state.correctSequence[this.state.playerProgress]) {
+                    this.handleCorrectPress(event.currentTarget);
+                } else {
+                    this.handleIncorrectPress();
+                }
+                this.startHesitationTimer();
+            },
+            handleMouseEnter(event) {
+                const hoveredIndex = parseInt(event.currentTarget.dataset.index);
+                if (hoveredIndex === this.state.correctSequence[this.state.playerProgress]) {
+                    const misleadingText = "Don't trust your eyes.";
+                    this.displayVoice(misleadingText, 'text-gray-400');
+                }
+            },
+            handleMouseLeave() {
+                if (this.elements.voiceDisplay.classList.contains('text-gray-400')) this.clearVoice();
+            },
+            handleCorrectPress(buttonElement) {
+                buttonElement.classList.add('text-green-400', 'shadow-green-400/50', 'shadow-[0_0_15px]');
+                setTimeout(() => buttonElement.classList.remove('text-green-400', 'shadow-green-400/50', 'shadow-[0_0_15px]'), 300);
+                this.state.playerProgress++;
+
+                if (this.state.playerProgress === this.state.sequenceLength) {
+                    this.handleWin();
+                }
+            },
+            handleIncorrectPress() {
+                this.elements.gameContainer.classList.add('bg-red-900', 'bg-opacity-90', 'shake');
+                this.elements.voiceDisplay.textContent = "WRONG";
+                this.elements.voiceDisplay.className = 'voice-display voice-overlay text-4xl font-bold text-white';
+                setTimeout(() => {
+                    this.state.playerProgress = 0;
+                    this.elements.gameContainer.classList.remove('bg-red-900', 'bg-opacity-90', 'shake');
+                    this.clearVoice();
+                    this.displayVoice("You're a failure.", 'text-red-400');
+                }, 1500);
+            },
+            handleWin() {
+                clearTimeout(this.state.hesitationTimer);
+                this.elements.winScreen.classList.remove('hidden');
+                speakText("Solved!");
+            },
+            startHesitationTimer() {
+                clearTimeout(this.state.hesitationTimer);
+                this.state.hesitationTimer = setTimeout(() => {
+                    if (this.state.voiceOnScreen) this.clearVoice();
+                    const allVoices = ["You're pathetic.", "No one can help you.", "They're watching...", "This is a test.", "Did you lock the door?", "The moon drips silver.", "No, not that one."];
+                    const randomVoice = allVoices[Math.floor(Math.random() * allVoices.length)];
+                    this.displayVoice(randomVoice, 'text-blue-400');
+                    if (Math.random() < 0.3) {
+                        const randomIndex = Math.floor(Math.random() * 9);
+                        const randomButton = this.elements.gameGrid.children[randomIndex];
+                        if (randomButton) {
+                            randomButton.classList.add('twitch');
+                            setTimeout(() => randomButton.classList.remove('twitch'), 400);
+                        }
+                    }
+                    this.startHesitationTimer();
+                }, 2500);
+            },
+            displayVoice(text, colorClass) {
+                this.elements.voiceDisplay.textContent = text;
+                this.elements.voiceDisplay.className = `voice-display voice-overlay text-lg italic ${colorClass}`;
+                this.state.voiceOnScreen = true;
+                speakText(text);
+            },
+            clearVoice() {
+                 this.elements.voiceDisplay.textContent = '';
+                 this.state.voiceOnScreen = false;
+                 window.speechSynthesis.cancel();
+            }
+        };
+
+        const WordGame = {
+            view: document.getElementById('word-game-view'),
+            elements: {},
+            state: {},
+            
+            init() { this.cacheElements(); this.bindEvents(); },
+            start() {
+                this.view.classList.remove('hidden');
+                this.elements.introModal.classList.remove('hidden');
+                updateMuteButton(this.elements.muteButton);
+            },
+            stop() {
+                clearTimeout(this.state.hesitationTimer);
+                this.view.classList.add('hidden');
+            },
+            cacheElements() {
+                this.elements.gameGrid = this.view.querySelector('.game-grid');
+                this.elements.voiceDisplay = this.view.querySelector('.voice-display');
+                this.elements.livesDisplay = this.view.querySelector('.lives-display');
+                this.elements.solvedGroupsArea = this.view.querySelector('.solved-groups-area');
+                this.elements.endScreen = this.view.querySelector('.end-screen');
+                this.elements.endTitle = this.view.querySelector('.end-title');
+                this.elements.restartButton = this.view.querySelector('.restart-button');
+                this.elements.gameContainer = this.view.querySelector('.game-container');
+                this.elements.muteButton = this.view.querySelector('.mute-button');
+                this.elements.introModal = this.view.querySelector('.intro-modal');
+                this.elements.startButton = this.view.querySelector('.start-button');
+            },
+            bindEvents() {
+                this.elements.startButton.addEventListener('click', () => {
+                    this.elements.introModal.classList.add('hidden');
+                    delusionOverlay.style.display = 'block';
+                    setTimeout(() => { delusionOverlay.style.opacity = '1'; }, 10);
+                    this.initializeGame();
+                });
+                this.elements.restartButton.addEventListener('click', () => this.initializeGame());
+                this.elements.muteButton.addEventListener('click', () => toggleMute(this.elements.muteButton));
+            },
+            initializeGame() {
+                this.state = {
+                    lives: 3,
+                    selectedItems: [],
+                    solvedGroups: [],
+                    allWords: [],
+                    hesitationTimer: null,
+                    puzzleData: [
+                        { connection: "THINGS THAT WATCH YOU", words: ["EYE", "CAMERA", "MIRROR", "WINDOW"], color: "bg-red-900" },
+                        { connection: "THINGS THAT CAN BE LOST", words: ["MIND", "TIME", "WAY", "HOPE"], color: "bg-blue-900" },
+                        { connection: "THINGS WITH TEETH", words: ["MOUTH", "COMB", "GEAR", "SAW"], color: "bg-green-900" },
+                        { connection: "THINGS THAT REPEAT", words: ["ECHO", "CLOCK", "PULSE", "LOOP"], color: "bg-yellow-900" }
+                    ],
+                    hatefulVoices: [
+                        "You're pathetic.", "No one can help you.", "You're a failure.", 
+                        "They know what you did.", "It's hopeless.", "Give up.",
+                        "You always fail.", "Nobody cares about you.", "This is all your fault.",
+                        "Just stop trying.", "You're a disappointment.", "You're completely alone."
+                    ],
+                    whispererVoices: [
+                        "They're watching...", "This is a test.", "Are you sure?", 
+                        "You can't do it.", "Don't mess this up.", "They're all laughing."
+                    ],
+                    distractorVoices: [
+                        "Did you lock the door?", "What was that noise?", "You're forgetting...",
+                        "The moon drips silver.", "Walls have soft static.", "Shadows whisper."
+                    ],
+                    falseHintVoices: [
+                        "The camera belongs with the clock...", "Try the mirror with the gear...", "Hope is a loop...", 
+                        "Time... it has teeth...", "The window sees the pulse...", "That's not a group.", "Look elsewhere.",
+                        "You're on the wrong track completely.", "None of those go together."
+                    ],
+                    encouragingFalseVoices: [
+                        "Yes, good... now the purple one.", "That's it, pick the glowing one.", "You're so close, just pick that one.",
+                        "The flashing one is next, I know it.", "Trust me, pick the other glowing one."
+                    ]
+                };
+
+                this.elements.voiceDisplay.textContent = '';
+                this.elements.endScreen.classList.add('hidden');
+                this.elements.gameContainer.classList.remove('shake');
+                this.elements.solvedGroupsArea.innerHTML = '';
+                this.state.allWords = this.state.puzzleData.flatMap(g => g.words).sort(() => Math.random() - 0.5);
+                this.elements.gameGrid.innerHTML = '';
+                this.state.allWords.forEach(word => {
+                    const button = document.createElement('button');
+                    button.className = 'word-grid-button w-full h-16 rounded-md flex items-center justify-center text-gray-300 bg-gray-800 hover:bg-gray-700 focus:outline-none text-sm font-bold';
+                    button.textContent = word;
+                    button.dataset.word = word;
+                    button.addEventListener('click', (e) => this.handleButtonClick(e));
+                    this.elements.gameGrid.appendChild(button);
+                });
+                this.updateLivesDisplay();
+                updateMuteButton(this.elements.muteButton);
+                this.startHesitationTimer();
+            },
+            handleButtonClick(event) {
+                this.startHesitationTimer();
+                const button = event.currentTarget;
+                const word = button.dataset.word;
+
+                if (button.classList.contains('solved')) return;
+
+                const index = this.state.selectedItems.indexOf(word);
+                if (index > -1) {
+                    this.state.selectedItems.splice(index, 1);
+                    button.classList.remove('selected');
+                } else {
+                    if (this.state.selectedItems.length < 4) {
+                        this.state.selectedItems.push(word);
+                        button.classList.add('selected');
+                    }
+                }
+
+                if (this.state.selectedItems.length === 1 || this.state.selectedItems.length === 2) {
+                    const unsolvedGroups = this.state.puzzleData.filter(g => !this.state.solvedGroups.includes(g.connection));
+                    const currentGroup = unsolvedGroups.find(g => this.state.selectedItems.every(w => g.words.includes(w)));
+                    if (currentGroup && Math.random() < 0.6) {
+                        this.triggerFalseTrail(currentGroup);
+                    }
+                }
+
+                if (this.state.selectedItems.length === 4) {
+                    this.checkSelection();
+                }
+            },
+            checkSelection() {
+                const selectedSet = new Set(this.state.selectedItems);
+                const foundGroup = this.state.puzzleData.find(group => 
+                    group.words.every(word => selectedSet.has(word)) && !this.state.solvedGroups.includes(group.connection)
+                );
+                if (foundGroup) {
+                    this.handleCorrectGroup(foundGroup);
+                } else {
+                    this.handleIncorrectGuess();
+                }
+            },
+            handleCorrectGroup(group) {
+                this.state.solvedGroups.push(group.connection);
+                const groupDiv = document.createElement('div');
+                groupDiv.className = `solved-group p-3 rounded-md text-center ${group.color}`;
+                groupDiv.innerHTML = `<p class="font-bold">${group.connection}</p><p class="text-sm">${group.words.join(', ')}</p>`;
+                this.elements.solvedGroupsArea.appendChild(groupDiv);
+                speakText("Correct.");
+                this.state.selectedItems.forEach(word => {
+                    const button = this.elements.gameGrid.querySelector(`[data-word="${word}"]`);
+                    button.classList.add('solved');
+                    button.classList.remove('selected');
+                });
+                this.state.selectedItems = [];
+                if (this.state.solvedGroups.length === this.state.puzzleData.length) {
+                    this.handleEndGame(true);
+                }
+            },
+            handleIncorrectGuess() {
+                this.state.lives--;
+                this.updateLivesDisplay();
+                this.elements.gameContainer.classList.add('shake');
+                const randomVoice = this.state.hatefulVoices[Math.floor(Math.random() * this.state.hatefulVoices.length)];
+                this.displayVoice(randomVoice, 'text-red-400');
+                setTimeout(() => this.elements.gameContainer.classList.remove('shake'), 500);
+                const selectedButtons = this.elements.gameGrid.querySelectorAll('.selected');
+                selectedButtons.forEach(b => b.classList.add('bg-red-500'));
+                setTimeout(() => {
+                    selectedButtons.forEach(b => b.classList.remove('selected', 'bg-red-500'));
+                    this.state.selectedItems = [];
+                }, 1000);
+                if (this.state.lives <= 0) {
+                    this.handleEndGame(false);
+                }
+            },
+            handleEndGame(isWin) {
+                clearTimeout(this.state.hesitationTimer);
+                this.elements.endScreen.classList.remove('hidden');
+                if (isWin) {
+                    this.elements.endTitle.textContent = "SOLVED";
+                    this.elements.endScreen.className = 'end-screen absolute inset-0 bg-green-900 bg-opacity-90 flex items-center justify-center text-center rounded-lg';
+                    this.elements.restartButton.className = 'restart-button mt-6 bg-white text-green-900 font-bold py-2 px-6 rounded-lg shadow-lg';
+                    speakText("You solved it. For now.");
+                } else {
+                    this.elements.endTitle.textContent = "FAILED";
+                    this.elements.endScreen.className = 'end-screen absolute inset-0 bg-red-900 bg-opacity-90 flex items-center justify-center text-center rounded-lg';
+                    this.elements.restartButton.className = 'restart-button mt-6 bg-white text-red-900 font-bold py-2 px-6 rounded-lg shadow-lg';
+                    speakText("You failed. It's over.");
+                }
+            },
+            updateLivesDisplay() {
+                this.elements.livesDisplay.innerHTML = 'Lives: ' + '● '.repeat(this.state.lives);
+            },
+            displayVoice(text, colorClass) {
+                this.elements.voiceDisplay.textContent = text;
+                this.elements.voiceDisplay.className = `voice-display voice-overlay text-lg italic ${colorClass}`;
+                speakText(text);
+            },
+            startHesitationTimer() {
+                clearTimeout(this.state.hesitationTimer);
+                if (this.state.solvedGroups.length === this.state.puzzleData.length) return;
+                this.state.hesitationTimer = setTimeout(() => {
+                    const unsolvedGroups = this.state.puzzleData.filter(g => !this.state.solvedGroups.includes(g.connection));
+                    if (unsolvedGroups.length > 0 && Math.random() < 0.5) {
+                        this.triggerMisleadingHint();
+                    } else {
+                        let randomVoice;
+                        if (Math.random() < 0.6) {
+                            randomVoice = this.state.hatefulVoices[Math.floor(Math.random() * this.state.hatefulVoices.length)];
+                            this.displayVoice(randomVoice, 'text-red-400');
+                        } else {
+                            const otherVoices = [...this.state.whispererVoices, ...this.state.distractorVoices];
+                            randomVoice = otherVoices[Math.floor(Math.random() * otherVoices.length)];
+                            this.displayVoice(randomVoice, 'text-blue-400');
+                        }
+                    }
+                    this.startHesitationTimer();
+                }, 3000);
+            },
+            triggerMisleadingHint() {
+                const unsolvedGroups = this.state.puzzleData.filter(g => !this.state.solvedGroups.includes(g.connection));
+                if (unsolvedGroups.length === 0) return;
+
+                const hintGroup = unsolvedGroups[Math.floor(Math.random() * unsolvedGroups.length)];
+                
+                hintGroup.words.forEach(word => {
+                    const button = this.elements.gameGrid.querySelector(`[data-word="${word}"]`);
+                    if (button) {
+                        button.classList.add('hint-glow');
+                        setTimeout(() => button.classList.remove('hint-glow'), 1200);
+                    }
+                });
+                const misleadingText = this.state.falseHintVoices[Math.floor(Math.random() * this.state.falseHintVoices.length)];
+                this.displayVoice(misleadingText, 'text-yellow-400');
+            },
+            triggerFalseTrail(correctGroup) {
+                const falseWords = this.state.allWords.filter(w => !correctGroup.words.includes(w) && !this.isWordSolved(w));
+                if (falseWords.length === 0) return;
+
+                const wordToFlash = falseWords[Math.floor(Math.random() * falseWords.length)];
+                const button = this.elements.gameGrid.querySelector(`[data-word="${wordToFlash}"]`);
+                if (button) {
+                    button.classList.add('false-trail-glow');
+                    setTimeout(() => button.classList.remove('false-trail-glow'), 1200);
+                }
+                
+                const encouragingText = this.state.encouragingFalseVoices[Math.floor(Math.random() * this.state.encouragingFalseVoices.length)];
+                this.displayVoice(encouragingText, 'text-purple-400');
+            },
+            isWordSolved(word) {
+                return this.state.puzzleData.some(group => group.words.includes(word) && this.state.solvedGroups.includes(group.connection));
+            }
+        };
+
+        // --- MAIN APP LOGIC ---
+        function showMainMenu() {
+            if (activeGameController) {
+                activeGameController.stop();
+                activeGameController = null;
+            }
+            delusionOverlay.style.opacity = '0';
+            setTimeout(() => { delusionOverlay.style.display = 'none'; }, 1500);
+
+            allGameViews.forEach(view => view.classList.add('hidden'));
+            mainMenu.classList.remove('hidden');
+            mainMenuBackground.classList.remove('hidden');
+        }
+
+        function playGame(gameController) {
+            mainMenu.classList.add('hidden');
+            mainMenuBackground.classList.add('hidden');
+            activeGameController = gameController;
+            activeGameController.start();
+        }
+
+        // Initialize all game controllers
+        MazeGame.init();
+        PuzzleGame.init();
+        WordGame.init();
+
+        // Menu button listeners
+        document.getElementById('play-maze').addEventListener('click', () => playGame(MazeGame));
+        document.getElementById('play-puzzle').addEventListener('click', () => playGame(PuzzleGame));
+        document.getElementById('play-word').addEventListener('click', () => playGame(WordGame));
+
+        // Back button listeners
+        document.querySelectorAll('.back-button').forEach(button => {
+            button.addEventListener('click', showMainMenu);
+        });
+
+    });
+    </script>
+</body>
+</html>
+
